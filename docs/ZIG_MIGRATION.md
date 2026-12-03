@@ -31,14 +31,14 @@ participate in a coherent future library distribution.
 
 ## Build surface
 
-`build.zig` is the migration entry point. Once Zig is installed, run:
+`build.zig` is the migration entry point. Use Zig 0.17.1 or newer:
 
 ```sh
 zig build test
 ```
 
-The current host does not have a Zig compiler installed, so this command is
-documented but not yet executed for this branch.
+The foundation passes Zig formatting. Test execution on the initial development
+host remains pending resolution of a Windows sandbox cache-write restriction.
 
 ## Next implementation slice
 
