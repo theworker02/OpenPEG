@@ -1,0 +1,49 @@
+# OpenPEG Zig Migration
+
+## Status
+
+`zig-rewrite-foundation` is the first incremental migration branch. It retains
+the inherited FFmpeg source tree, Git history, notices, and license files while
+adding original Zig sources under `zig/`. Nothing in this branch claims ABI,
+bitstream, command-line, or feature parity with FFmpeg.
+
+## Upstream relationship
+
+OpenPEG is a GitHub fork of [`FFmpeg/FFmpeg`](https://github.com/FFmpeg/FFmpeg).
+The fork relationship and upstream history are intentionally retained for
+traceability. The Zig modules are original work, not translated or copied
+implementations. Existing FFmpeg files remain subject to their existing
+licenses; newly authored Zig files are marked `LGPL-2.1-or-later` so they can
+participate in a coherent future library distribution.
+
+## Architectural correspondence
+
+| FFmpeg subsystem | OpenPEG migration module | Initial responsibility |
+| --- | --- | --- |
+| `libavutil` | `zig/libavutil.zig` | Time bases, packets, frames, and shared media types |
+| `libavcodec` | `zig/libavcodec.zig` | Codec descriptors and codec-context contracts |
+| `libavformat` | `zig/libavformat.zig` | Streams and container/I/O boundaries |
+| `libavfilter` | planned `zig/libavfilter.zig` | Typed frame-graph execution |
+| `libavdevice` | planned `zig/libavdevice.zig` | Explicit capture/playback adapters |
+| `libswresample` | planned `zig/libswresample.zig` | Audio conversion, mixing, and resampling |
+| `libswscale` | planned `zig/libswscale.zig` | Pixel conversion and scaling |
+| `fftools` | planned `zig/tools/` | `openpeg`, `openprobe`, and player tooling |
+
+## Build surface
+
+`build.zig` is the migration entry point. Once Zig is installed, run:
+
+```sh
+zig build test
+```
+
+The current host does not have a Zig compiler installed, so this command is
+documented but not yet executed for this branch.
+
+## Next implementation slice
+
+1. Add checked timestamp rescaling and buffer ownership to `libavutil`.
+2. Implement one independently specified parser/codec pair with fixtures.
+3. Add a minimal packet-stream container reader/writer.
+4. Introduce compatibility tests that compare selected observable behavior
+   without copying FFmpeg source into the Zig implementation.
