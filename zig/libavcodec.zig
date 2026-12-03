@@ -3,6 +3,8 @@
 
 const avutil = @import("libavutil.zig");
 
+pub const adts = @import("libavcodec/adts.zig");
+
 pub const Direction = enum { decode, encode };
 
 pub const Codec = struct {

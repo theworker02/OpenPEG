@@ -21,7 +21,7 @@ participate in a coherent future library distribution.
 | FFmpeg subsystem | OpenPEG migration module | Initial responsibility |
 | --- | --- | --- |
 | `libavutil` | `zig/libavutil.zig` | Time bases, packets, frames, and shared media types |
-| `libavcodec` | `zig/libavcodec.zig` | Codec descriptors and codec-context contracts |
+| `libavcodec` | `zig/libavcodec.zig` and `zig/libavcodec/` | Codec descriptors, codec-context contracts, and initial ADTS parsing |
 | `libavformat` | `zig/libavformat.zig` | Streams and container/I/O boundaries |
 | `libavfilter` | planned `zig/libavfilter.zig` | Typed frame-graph execution |
 | `libavdevice` | planned `zig/libavdevice.zig` | Explicit capture/playback adapters |
@@ -43,7 +43,7 @@ host remains pending resolution of a Windows sandbox cache-write restriction.
 ## Next implementation slice
 
 1. Add checked timestamp rescaling and buffer ownership to `libavutil`.
-2. Implement one independently specified parser/codec pair with fixtures.
+2. Extend the ADTS parser into an AAC access-unit reader with fixtures.
 3. Add a minimal packet-stream container reader/writer.
 4. Introduce compatibility tests that compare selected observable behavior
    without copying FFmpeg source into the Zig implementation.
