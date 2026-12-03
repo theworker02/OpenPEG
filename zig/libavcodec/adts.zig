@@ -13,6 +13,7 @@ pub const Error = error{
     InvalidSampleRateIndex,
     InvalidFrameLength,
     MultipleRawDataBlocksUnsupported,
+    TruncatedAccessUnit,
 };
 
 pub const SampleRate = enum(u4) {
@@ -59,10 +60,15 @@ pub const Header = struct {
     has_crc: bool,
 };
 
+/// A validated ADTS access unit that borrows its input bytes. The payload
+/// excludes the transport header and is ready for a future AAC decoder.
+pub const AccessUnit = struct {
+    header: Header,
+    payload: []const u8,
+};
+
 /// Parses the fixed and variable portions of one ADTS header.
 ///
-/// The caller is responsible for ensuring that `frame_length` bytes are
-/// available before consuming the associated access unit.
 pub fn parse(bytes: []const u8) Error!Header {
     if (bytes.len < 7) return error.TruncatedHeader;
     if (bytes[0] != 0xff or (bytes[1] & 0xf0) != 0xf0) return error.InvalidSyncWord;
@@ -108,6 +114,20 @@ pub fn parse(bytes: []const u8) Error!Header {
     };
 }
 
+/// Returns one complete ADTS access unit from the front of `bytes`.
+/// Additional concatenated frames remain untouched for the caller to consume.
+pub fn readAccessUnit(bytes: []const u8) Error!AccessUnit {
+    const header = try parse(bytes);
+    const frame_length: usize = @intCast(header.frame_length);
+    const header_length: usize = @intCast(header.header_length);
+    if (bytes.len < frame_length) return error.TruncatedAccessUnit;
+
+    return .{
+        .header = header,
+        .payload = bytes[header_length..frame_length],
+    };
+}
+
 test "parses a CRC-free stereo AAC-LC ADTS header" {
     const header = try parse(&.{ 0xff, 0xf1, 0x50, 0x80, 0x0c, 0x9f, 0xfc });
 
@@ -126,3 +146,16 @@ test "rejects an invalid ADTS sync word" {
 test "rejects an unsupported multiple raw-data-block frame" {
     try std.testing.expectError(error.MultipleRawDataBlocksUnsupported, parse(&.{ 0xff, 0xf1, 0x50, 0x80, 0x0c, 0x9f, 0xfd }));
 }
+
+test "reads one complete ADTS access unit without copying its payload" {
+    const frame = [_]u8{ 0xff, 0xf1, 0x50, 0x80, 0x01, 0x1f, 0xfc, 0xab };
+    const unit = try readAccessUnit(&frame);
+
+    try std.testing.expectEqual(@as(u13, 8), unit.header.frame_length);
+    try std.testing.expectEqualSlices(u8, &.{0xab}, unit.payload);
+}
+
+test "rejects an incomplete ADTS access unit" {
+    try std.testing.expectError(error.TruncatedAccessUnit, readAccessUnit(&.{ 0xff, 0xf1, 0x50, 0x80, 0x01, 0x1f, 0xfc }));
+}
+
