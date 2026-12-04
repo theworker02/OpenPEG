@@ -1,0 +1,27 @@
+name: OpenPEG Zig tests
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/zig-foundation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: zig-rewrite-foundation
+      - name: Install Zig 0.15.1
+        run: |
+          curl --fail --location --silent --show-error https://ziglang.org/download/0.15.1/zig-x86_64-linux-0.15.1.tar.xz -o zig.tar.xz
+          tar -xf zig.tar.xz
+      - name: Test ADTS parser
+        run: zig-x86_64-linux-0.15.1/zig test zig/libavcodec/adts.zig
+      - name: Test utility primitives
+        run: zig-x86_64-linux-0.15.1/zig test zig/libavutil.zig
