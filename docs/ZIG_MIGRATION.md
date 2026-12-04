@@ -31,19 +31,20 @@ participate in a coherent future library distribution.
 
 ## Build surface
 
-`build.zig` is the migration entry point. Use Zig 0.17.1 or newer:
+`build.zig` is the migration entry point. Use Zig 0.15.1 for the currently verified build:
 
 ```sh
 zig build test
 ```
 
-The foundation passes Zig formatting. Test execution on the initial development
-host remains pending resolution of a Windows sandbox cache-write restriction.
+GitHub Actions runs the Zig tests on an Ubuntu runner. The ADTS parser tests,
+libavutil tests, and `zig build test` passed in run 47441083345. Local Windows
+test execution remains unavailable within the Codex sandbox.
 
 ## Next implementation slice
 
 1. Add checked timestamp rescaling and buffer ownership to `libavutil`.
-2. Extend the ADTS parser into an AAC access-unit reader with fixtures.
+2. Build an ADTS container reader that iterates validated AAC access units.
 3. Add a minimal packet-stream container reader/writer.
 4. Introduce compatibility tests that compare selected observable behavior
    without copying FFmpeg source into the Zig implementation.
