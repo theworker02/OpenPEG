@@ -3,6 +3,8 @@
 
 const avutil = @import("libavutil.zig");
 
+pub const adts = @import("libavformat/adts.zig");
+
 pub const Stream = struct {
     index: u32,
     media_type: avutil.MediaType,
