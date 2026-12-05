@@ -8,3 +8,10 @@
 pub const avutil = @import("libavutil.zig");
 pub const avcodec = @import("libavcodec.zig");
 pub const avformat = @import("libavformat.zig");
+
+test {
+    _ = @import("libavutil.zig");
+    _ = @import("libavcodec/adts.zig");
+    _ = @import("libavformat/adts.zig");
+}
+
