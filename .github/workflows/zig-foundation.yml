@@ -25,5 +25,7 @@ jobs:
         run: zig-x86_64-linux-0.15.1/zig test zig/libavcodec/adts.zig
       - name: Test utility primitives
         run: zig-x86_64-linux-0.15.1/zig test zig/libavutil.zig
+      - name: Test ADTS stream reader
+        run: zig-x86_64-linux-0.15.1/zig test zig/libavformat/adts.zig
       - name: Test build graph
         run: zig-x86_64-linux-0.15.1/zig build test
